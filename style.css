@@ -159,7 +159,7 @@ body.is-candle-mode .scene::before { opacity: 0; }
   pointer-events: none;
 }
 
-.birthday-cake {
+.candle-arrangement {
   position: relative;
   width: min(90vw, 350px);
   height: 176px;
@@ -250,36 +250,6 @@ body.is-candle-mode .scene::before { opacity: 0; }
 .candle-button.is-out .flame { opacity: 0; transform: translateY(-17px) scale(.15); animation: none; }
 .candle-button.is-out .wax { filter: saturate(.55) brightness(.8); }
 
-.cake-base {
-  position: absolute;
-  left: 50%;
-  bottom: 0;
-  width: min(100%, 310px);
-  height: 120px;
-  border-radius: 50% / 44%;
-  background:
-    radial-gradient(circle at 14% 60%, #fff0f4 0 2px, transparent 3px),
-    radial-gradient(circle at 31% 75%, #ffe5ed 0 2px, transparent 3px),
-    radial-gradient(circle at 50% 60%, #fff0f4 0 2px, transparent 3px),
-    radial-gradient(circle at 69% 75%, #ffe5ed 0 2px, transparent 3px),
-    radial-gradient(circle at 86% 60%, #fff0f4 0 2px, transparent 3px),
-    linear-gradient(180deg, #ff8db8 0 22%, #ef4788 23% 100%);
-  transform: translateX(-50%);
-  box-shadow: inset 0 -12px rgba(144, 24, 76, .18), 0 12px 38px rgba(255, 58, 137, .38);
-}
-
-.cake-base::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: 42px;
-  border-radius: 50% 50% 12px 12px / 65% 65% 35% 35%;
-  background: linear-gradient(180deg, #fff6f8, #ffc6d9);
-  box-shadow: 0 3px 8px rgba(122, 46, 76, .15);
-}
-
 .envelope-scene {
   width: 100%;
   min-height: min(60dvh, 500px);
@@ -359,12 +329,6 @@ body.is-candle-mode .scene::before { opacity: 0; }
   text-align: center;
 }
 
-.cake {
-  font-size: clamp(82px, 20vw, 112px);
-  filter: drop-shadow(0 0 14px rgba(255, 143, 191, .62)) drop-shadow(0 10px 38px rgba(255, 74, 153, .46));
-  animation: cake-float 3.8s ease-in-out infinite;
-}
-
 .final h1 {
   margin: 0;
   color: #ffeaf2;
@@ -398,11 +362,6 @@ body.is-candle-mode .scene::before { opacity: 0; }
   100% { opacity: 1; filter: blur(0); text-shadow: none; }
 }
 
-@keyframes cake-float {
-  0%, 100% { transform: translateY(0) rotate(-2deg); }
-  50% { transform: translateY(-6px) rotate(2deg); }
-}
-
 @keyframes flame-dance {
   from { transform: rotate(-7deg) scale(.94, 1); }
   to { transform: rotate(7deg) scale(1.04, 1.08); }
@@ -412,7 +371,6 @@ body.is-candle-mode .scene::before { opacity: 0; }
   .scene { padding-top: 60px; padding-bottom: 24px; }
   .swipe-stage { min-height: 54dvh; gap: 18px; }
   .final { justify-content: flex-start; gap: 10px; }
-  .cake { font-size: 76px; }
   .wish { font-size: 15px; line-height: 1.48; }
 }
 
