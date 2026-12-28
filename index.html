@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#000000">
+  <meta name="theme-color" content="#ffffff">
   <title>С днём рождения, Маша!</title>
   <link rel="stylesheet" href="style.css">
 </head>
@@ -29,7 +29,7 @@
     <section class="final" aria-hidden="true">
       <div class="cake" aria-hidden="true">🎂</div>
       <h1>Маша, с днём рождения! 🎂🎉</h1>
-      <p class="wish">Желаю счастья, здоровья, тепла и чтобы все мечты сбывались 🎁🥳 Ты очень классная, яркая и талантливая — пусть всё задуманное получается легко и в радость 👏🎊 Надеюсь, у тебя впереди только крутые события и море поводов для улыбки ))</p>
+      <p class="wish">Желаю счастья, здоровья, тепла и чтобы все мечты сбывались 🎁🥳<br><br>Ты очень классная, яркая и талантливая — пусть всё задуманное получается легко и в радость 🥰🎊<br><br>Пусть впереди будут только крутые события и море поводов для улыбки ))</p>
     </section>
   </main>
 
@@ -183,8 +183,8 @@
       starContext.clearRect(0, 0, innerWidth, innerHeight);
       stars.forEach((star) => {
         star.phase += star.speed;
-        starContext.globalAlpha = .18 + (Math.sin(star.phase) + 1) * .28;
-        starContext.fillStyle = '#ffd9e8';
+        starContext.globalAlpha = .08 + (Math.sin(star.phase) + 1) * .16;
+        starContext.fillStyle = '#d85f90';
         starContext.beginPath();
         starContext.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
         starContext.fill();

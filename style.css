@@ -1,8 +1,8 @@
 :root {
-  color-scheme: dark;
+  color-scheme: light;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  background: #000;
-  color: #fff;
+  background: #fff;
+  color: #563246;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -25,7 +25,7 @@ body {
   place-items: center;
   position: relative;
   isolation: isolate;
-  background: #000;
+  background: #fff;
 }
 
 .stars, .confetti {
@@ -58,7 +58,7 @@ body {
   width: min(92vw, 680px);
   aspect-ratio: 1;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(238, 73, 139, .16), rgba(185, 44, 113, .06) 40%, transparent 70%);
+  background: radial-gradient(circle, rgba(255, 125, 177, .18), rgba(231, 105, 157, .07) 40%, transparent 70%);
   filter: blur(20px);
   transform: translate(-50%, -50%);
   pointer-events: none;
@@ -112,13 +112,13 @@ body {
 
 .word {
   margin: 0;
-  color: #fff2f7;
+  color: #60364c;
   font-size: clamp(68px, 17vw, 120px);
   font-weight: 750;
   line-height: 1.08;
   letter-spacing: -0.065em;
   text-align: center;
-  text-shadow: 0 5px 42px rgba(255, 128, 181, .28), 0 0 90px rgba(232, 68, 137, .12);
+  text-shadow: 0 5px 42px rgba(255, 128, 181, .25), 0 0 90px rgba(232, 68, 137, .1);
   will-change: transform, opacity;
   transition: transform 420ms cubic-bezier(.2,.82,.22,1), opacity 300ms ease;
 }
@@ -131,7 +131,7 @@ body {
 
 .hint {
   margin: 0;
-  color: rgba(255, 226, 238, .48);
+  color: rgba(117, 65, 88, .55);
   font-size: 14px;
   font-weight: 500;
   letter-spacing: .12em;
@@ -154,13 +154,13 @@ body {
   border: 0;
   border-radius: 8px;
   background: linear-gradient(145deg, #ffb4d1, #f44f91);
-  box-shadow: 0 18px 54px rgba(0, 0, 0, .8), 0 0 30px rgba(249, 95, 155, .2), inset 0 1px rgba(255,255,255,.75);
+  box-shadow: 0 18px 54px rgba(122, 37, 74, .16), 0 0 30px rgba(249, 95, 155, .2), inset 0 1px rgba(255,255,255,.75);
   transition: box-shadow 500ms ease;
   touch-action: none;
   cursor: grab;
 }
 
-.envelope.is-open { box-shadow: 0 6px 24px rgba(0, 0, 0, .75); }
+.envelope.is-open { box-shadow: 0 6px 24px rgba(122, 37, 74, .12); }
 .envelope:active { cursor: grabbing; }
 
 .envelope-paper {
@@ -224,18 +224,18 @@ body {
 
 .final h1 {
   margin: 0;
-  color: #ffeaf2;
+  color: #8b365d;
   font-size: clamp(38px, 9.2vw, 62px);
   font-weight: 760;
   line-height: 1.08;
   letter-spacing: -.055em;
-  text-shadow: 0 5px 34px rgba(255, 122, 173, .26), 0 0 75px rgba(222, 55, 129, .12);
+  text-shadow: 0 5px 30px rgba(255, 122, 173, .2), 0 0 65px rgba(222, 55, 129, .1);
 }
 
 .wish {
   max-width: 490px;
   margin: 0;
-  color: rgba(255, 230, 240, .82);
+  color: #59444f;
   font-size: clamp(16px, 4.1vw, 19px);
   line-height: 1.65;
   text-wrap: pretty;
