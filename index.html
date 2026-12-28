@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>С днём рождения!</title>
   <link rel="stylesheet" href="style.css">
 </head>
@@ -11,28 +11,44 @@
   <canvas id="stars"></canvas>
   <canvas id="confetti"></canvas>
 
-  <main class="stage">
-    <div class="cake" id="cake">
-      <div class="candle">
-        <div class="flame" id="flame"></div>
-      </div>
-      <div class="tier tier-1"></div>
-      <div class="tier tier-2"></div>
-      <div class="tier tier-3"></div>
+  <!-- Прогресс: 3 точки -->
+  <div class="progress" id="progress">
+    <span class="dot active"></span>
+    <span class="dot"></span>
+    <span class="dot"></span>
+  </div>
+
+  <!-- Карточки -->
+  <section class="cards" id="cards">
+    <div class="card" data-index="0">
+      <div class="card-text">С</div>
+      <div class="hint">смахни →</div>
     </div>
 
-    <h1 class="title" id="title">С днём рождения!</h1>
-    <p class="subtitle" id="subtitle">Нажми на торт 🎂</p>
+    <div class="card" data-index="1">
+      <div class="card-text">Днем</div>
+      <div class="hint">смахни →</div>
+    </div>
+
+    <div class="card" data-index="2">
+      <div class="card-text">Рождения!</div>
+      <div class="hint">смахни →</div>
+    </div>
+  </section>
+
+  <!-- Финальный экран -->
+  <main class="final" id="final">
+    <div class="final-emoji">🎂🎉</div>
+    <h1 class="final-title">Маша, с днём рождения!</h1>
+    <p class="final-text">
+      Желаю счастья, здоровья, тепла и чтобы все мечты сбывались 🎁🥳<br><br>
+      Ты очень классная, яркая и талантливая — пусть всё задуманное получается легко и в радость 👏🎊<br><br>
+      Надеюсь, у тебя впереди только крутые события и море поводов для улыбки ))
+    </p>
+    <button class="replay-btn" id="replayBtn">Ещё раз 🎈</button>
   </main>
 
   <script>
-    // ====== МЕНЯЙ ЗДЕСЬ ======
-    const CONFIG = {
-      name: "Имя",
-      message: "Будь счастлив(а) и здоров(а)!",
-    };
-    // ========================
-
     // ---------- Звёзды ----------
     const starsCanvas = document.getElementById("stars");
     const sctx = starsCanvas.getContext("2d");
@@ -85,12 +101,12 @@
 
     const COLORS = ["#ff5e7e", "#ffcc33", "#5ee7ff", "#a78bfa", "#34d399", "#fb923c"];
 
-    function spawnConfetti(count = 150) {
-      const cx = window.innerWidth / 2;
-      const cy = window.innerHeight / 2;
+    function spawnConfetti(count = 120, originX, originY) {
+      const cx = originX ?? window.innerWidth / 2;
+      const cy = originY ?? window.innerHeight / 2;
       for (let i = 0; i < count; i++) {
         const angle = Math.random() * Math.PI * 2;
-        const speed = Math.random() * 12 + 4;
+        const speed = Math.random() * 11 + 3;
         particles.push({
           x: cx,
           y: cy,
@@ -142,31 +158,154 @@
     }
     drawConfetti();
 
-    // ---------- Клик по торту ----------
-    const cake = document.getElementById("cake");
-    const flame = document.getElementById("flame");
-    const title = document.getElementById("title");
-    const subtitle = document.getElementById("subtitle");
+    // ---------- Логика карточек (свайп/смахнуть) ----------
+    const cards = Array.from(document.querySelectorAll(".card"));
+    const dots = Array.from(document.querySelectorAll(".dot"));
+    const cardsSection = document.getElementById("cards");
+    const finalScreen = document.getElementById("final");
+    const replayBtn = document.getElementById("replayBtn");
 
-    let blown = false;
+    let current = 0;
+    let isAnimating = false;
 
-    cake.addEventListener("click", () => {
-      if (blown) return;
-      blown = true;
+    // Показываем только активную карточку
+    function showCard(index) {
+      cards.forEach((c, i) => {
+        c.classList.toggle("active", i === index);
+        c.classList.remove("fly-left", "fly-right", "fly-up", "fly-down");
+        // Сброс transform для активной
+        if (i === index) c.style.transform = "";
+      });
+      dots.forEach((d, i) => d.classList.toggle("active", i <= index));
+    }
 
-      flame.classList.add("out");
+    showCard(0);
 
-      spawnConfetti(200);
-      setTimeout(() => spawnConfetti(150), 200);
-      setTimeout(() => spawnConfetti(100), 450);
+    function removeCard(index, direction) {
+      const card = cards[index];
+      const dir = direction || (Math.random() > 0.5 ? "left" : "right");
+      card.classList.add("fly-" + dir);
+
+      // Немного конфетти при смахивании
+      spawnConfetti(25, window.innerWidth / 2, window.innerHeight / 2);
 
       setTimeout(() => {
-        title.textContent = `С днём рождения, ${CONFIG.name}!`;
-        title.classList.add("pop");
-        subtitle.textContent = CONFIG.message;
-        subtitle.classList.add("fade-in");
-        document.body.classList.add("celebrate");
-      }, 400);
+        card.classList.remove("active", "fly-" + dir);
+        if (index < cards.length - 1) {
+          current++;
+          showCard(current);
+          isAnimating = false;
+        } else {
+          // Конец — финал
+          cardsSection.classList.add("hidden");
+          document.getElementById("progress").classList.add("hidden");
+          finalScreen.classList.add("visible");
+          burstFinal();
+          isAnimating = false;
+        }
+      }, 500);
+    }
+
+    function burstFinal() {
+      spawnConfetti(180);
+      setTimeout(() => spawnConfetti(120), 200);
+      setTimeout(() => spawnConfetti(120), 450);
+      setTimeout(() => spawnConfetti(80), 800);
+      setTimeout(() => spawnConfetti(80), 1200);
+      document.body.classList.add("celebrate");
+    }
+
+    // ---------- Обработка drag/swipe ----------
+    let dragging = false;
+    let startX = 0, startY = 0;
+    let deltaX = 0, deltaY = 0;
+
+    function getActiveCard() {
+      return cards[current];
+    }
+
+    function onPointerDown(e) {
+      if (isAnimating) return;
+      const card = getActiveCard();
+      if (!card) return;
+      dragging = true;
+      startX = e.clientX ?? e.touches[0].clientX;
+      startY = e.clientY ?? e.touches[0].clientY;
+      deltaX = 0; deltaY = 0;
+      card.style.transition = "none";
+      card.classList.add("dragging");
+    }
+
+    function onPointerMove(e) {
+      if (!dragging) return;
+      const card = getActiveCard();
+      if (!card) return;
+      const x = e.clientX ?? e.touches[0].clientX;
+      const y = e.clientY ?? e.touches[0].clientY;
+      deltaX = x - startX;
+      deltaY = y - startY;
+      const rotation = deltaX * 0.06;
+      card.style.transform = `translate(${deltaX}px, ${deltaY}px) rotate(${rotation}deg)`;
+      card.style.opacity = Math.max(0.3, 1 - Math.abs(deltaX) / 400);
+    }
+
+    function onPointerUp() {
+      if (!dragging) return;
+      dragging = false;
+      const card = getActiveCard();
+      if (!card) return;
+      card.style.transition = "";
+      card.classList.remove("dragging");
+
+      const threshold = 80;
+      if (Math.abs(deltaX) > threshold || Math.abs(deltaY) > threshold) {
+        isAnimating = true;
+        let dir;
+        if (Math.abs(deltaX) > Math.abs(deltaY)) {
+          dir = deltaX > 0 ? "right" : "left";
+        } else {
+          dir = deltaY > 0 ? "down" : "up";
+        }
+        removeCard(current, dir);
+      } else {
+        // Возвращаем на место
+        card.style.transform = "";
+        card.style.opacity = "";
+      }
+    }
+
+    const cardsContainer = document.querySelector(".stage, .cards") || cardsSection;
+    cardsContainer.addEventListener("pointerdown", onPointerDown);
+    window.addEventListener("pointermove", onPointerMove);
+    window.addEventListener("pointerup", onPointerUp);
+    window.addEventListener("pointercancel", onPointerUp);
+
+    // На случай тач-устройств без pointer events (старые)
+    cardsContainer.addEventListener("touchstart", (e) => {
+      if (isAnimating) return;
+      onPointerDown(e);
+    }, { passive: true });
+    window.addEventListener("touchmove", onPointerMove, { passive: true });
+    window.addEventListener("touchend", onPointerUp);
+
+    // Клик по карточке — тоже смахнуть (для простоты)
+    cards.forEach((card, i) => {
+      card.addEventListener("click", () => {
+        if (isAnimating || i !== current) return;
+        isAnimating = true;
+        removeCard(i, "left");
+      });
+    });
+
+    // ---------- Replay ----------
+    replayBtn.addEventListener("click", () => {
+      finalScreen.classList.remove("visible");
+      cardsSection.classList.remove("hidden");
+      document.getElementById("progress").classList.remove("hidden");
+      document.body.classList.remove("celebrate");
+      current = 0;
+      particles = [];
+      showCard(0);
     });
   </script>
 </body>
