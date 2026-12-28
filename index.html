@@ -17,13 +17,6 @@
       <p class="hint">потяни</p>
     </section>
 
-    <section class="candle-scene" aria-label="Задуй все свечи">
-      <div class="candle-arrangement" aria-label="16 свечей">
-        <div class="candle-grid" aria-label="16 свечей"></div>
-      </div>
-      <p class="hint">задуй</p>
-    </section>
-
     <section class="envelope-scene" aria-label="Открой письмо">
       <button class="envelope" type="button" aria-label="Потяни письмо, чтобы открыть">
         <span class="envelope-paper" aria-hidden="true"></span>
@@ -34,6 +27,7 @@
     </section>
 
     <section class="final" aria-hidden="true">
+      <div class="cake" aria-hidden="true">🎂</div>
       <h1>Маша, с днём рождения! 🎂🎉</h1>
       <p class="wish">Желаю счастья, здоровья, тепла и чтобы все мечты сбывались 🎁🥳 Ты очень классная, яркая и талантливая — пусть всё задуманное получается легко и в радость 👏🎊 Надеюсь, у тебя впереди только крутые события и море поводов для улыбки ))</p>
     </section>
@@ -42,8 +36,6 @@
   <script>
     const swipeStage = document.querySelector('.swipe-stage');
     const word = document.querySelector('.word');
-    const candleScene = document.querySelector('.candle-scene');
-    const candleGrid = document.querySelector('.candle-grid');
     const envelopeScene = document.querySelector('.envelope-scene');
     const envelope = document.querySelector('.envelope');
     const finalScreen = document.querySelector('.final');
@@ -55,7 +47,7 @@
     let locked = false;
 
     function setScene(activeScene) {
-      [swipeStage, candleScene, envelopeScene, finalScreen].forEach((scene) => {
+      [swipeStage, envelopeScene, finalScreen].forEach((scene) => {
         scene.classList.toggle('is-active', scene === activeScene);
       });
     }
@@ -96,60 +88,14 @@
           word.classList.remove('is-changing');
           locked = false;
         } else {
-          document.body.classList.add('is-candle-mode');
-          cancelAnimationFrame(starFrame);
-          setScene(candleScene);
+          setScene(envelopeScene);
+          window.setTimeout(() => envelope.classList.add('is-ready'), 80);
         }
       }, 160);
     }
 
     swipeStage.addEventListener('pointerup', releaseWord);
     swipeStage.addEventListener('pointercancel', releaseWord);
-
-    let remainingCandles = 16;
-    let blowing = false;
-    let candlesFinished = false;
-    const candleButtons = [];
-
-    for (let index = 0; index < 16; index += 1) {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'candle-button';
-      button.setAttribute('aria-label', `Задуть свечу ${index + 1}`);
-      button.innerHTML = '<span class="flame" aria-hidden="true"></span><span class="wax" aria-hidden="true"></span>';
-      button.addEventListener('click', () => extinguish(button));
-      candleGrid.append(button);
-      candleButtons.push(button);
-    }
-
-    function extinguish(button) {
-      if (!button || button.classList.contains('is-out') || candlesFinished) return;
-      button.classList.add('is-out');
-      button.setAttribute('aria-label', 'Свеча погашена');
-      remainingCandles -= 1;
-      candleScene.style.setProperty('--candle-light', remainingCandles / 16);
-      if (remainingCandles === 0) {
-        candlesFinished = true;
-        window.setTimeout(() => {
-          setScene(envelopeScene);
-          window.setTimeout(() => envelope.classList.add('is-ready'), 80);
-        }, 1550);
-      }
-    }
-
-    candleGrid.addEventListener('pointerdown', (event) => {
-      const button = event.target.closest('.candle-button');
-      if (!button) return;
-      blowing = true;
-      extinguish(button);
-    });
-    window.addEventListener('pointermove', (event) => {
-      if (!blowing) return;
-      const underPointer = document.elementFromPoint(event.clientX, event.clientY);
-      extinguish(underPointer && underPointer.closest('.candle-button'));
-    });
-    window.addEventListener('pointerup', () => { blowing = false; });
-    window.addEventListener('pointercancel', () => { blowing = false; });
 
     let envelopeStart = null;
     let envelopePull = 0;
@@ -179,8 +125,6 @@
       if (!envelope.classList.contains('is-ready') || envelope.classList.contains('is-open')) return;
       envelope.classList.add('is-open');
       window.setTimeout(() => {
-        document.body.classList.remove('is-candle-mode');
-        drawStars();
         finalScreen.setAttribute('aria-hidden', 'false');
         setScene(finalScreen);
         revealLetters(finalScreen.querySelector('h1'));
@@ -235,7 +179,7 @@
       }));
     }
     function drawStars() {
-      if (document.hidden || document.body.classList.contains('is-candle-mode')) return;
+      if (document.hidden) return;
       starContext.clearRect(0, 0, innerWidth, innerHeight);
       stars.forEach((star) => {
         star.phase += star.speed;

@@ -39,7 +39,6 @@ body {
 .stars { z-index: -1; }
 .confetti { z-index: 2; }
 .stars { transition: opacity 1s ease; }
-body.is-candle-mode .stars { opacity: 0; }
 
 .scene {
   position: relative;
@@ -64,7 +63,6 @@ body.is-candle-mode .stars { opacity: 0; }
   transform: translate(-50%, -50%);
   pointer-events: none;
 }
-body.is-candle-mode .scene::before { opacity: 0; }
 
 .scene > section {
   position: absolute;
@@ -138,117 +136,6 @@ body.is-candle-mode .scene::before { opacity: 0; }
   font-weight: 500;
   letter-spacing: .12em;
 }
-
-.candle-scene {
-  --candle-light: 1;
-  min-height: min(68dvh, 620px);
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: clamp(24px, 5vh, 42px);
-}
-
-.candle-scene::before {
-  content: "";
-  position: fixed;
-  z-index: -1;
-  inset: 0;
-  background: radial-gradient(ellipse at 50% 48%, rgba(255, 165, 76, .42), rgba(255, 119, 67, .19) 22%, rgba(255, 94, 64, .06) 42%, transparent 68%);
-  opacity: var(--candle-light);
-  transition: opacity 1.25s ease;
-  pointer-events: none;
-}
-
-.candle-arrangement {
-  position: relative;
-  width: min(90vw, 350px);
-  height: 176px;
-}
-
-.candle-grid {
-  position: absolute;
-  z-index: 1;
-  top: 0;
-  left: 50%;
-  width: 100%;
-  height: 88px;
-  display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
-  grid-auto-rows: 88px;
-  transform: translateX(-50%);
-  gap: 0;
-  touch-action: none;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.candle-button {
-  position: relative;
-  width: 100%;
-  height: 88px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
-  touch-action: none;
-}
-
-.wax {
-  position: absolute;
-  bottom: 2px;
-  left: 50%;
-  width: 15px;
-  height: 45px;
-  border-radius: 6px 6px 3px 3px;
-  background: linear-gradient(90deg, #d995a3, #ffe0d8 42%, #f6b6ad 100%);
-  box-shadow: inset -4px 0 rgba(167, 70, 87, .13), 0 0 13px rgba(255, 170, 132, .28);
-  transform: translateX(-50%);
-  transition: filter .4s ease, opacity .4s ease;
-}
-
-.wax::after {
-  content: "";
-  position: absolute;
-  left: 2px;
-  right: 2px;
-  top: 9px;
-  height: 2px;
-  border-radius: 50%;
-  background: rgba(188, 101, 112, .28);
-}
-
-.flame {
-  position: absolute;
-  z-index: 1;
-  left: 50%;
-  top: 5px;
-  width: 13px;
-  height: 24px;
-  border-radius: 70% 30% 55% 45% / 65% 45% 55% 35%;
-  background: radial-gradient(ellipse at 50% 74%, #fffef0 0 15%, #fff3a1 29%, #ffc247 55%, #ff792d 82%, #ff512f 100%);
-  box-shadow: 0 0 10px 4px rgba(255, 206, 85, .95), 0 0 25px 10px rgba(255, 147, 42, .72), 0 0 52px 18px rgba(255, 93, 35, .42);
-  clip-path: polygon(50% 0, 73% 31%, 94% 54%, 96% 72%, 84% 89%, 66% 99%, 45% 100%, 24% 94%, 9% 78%, 7% 60%, 21% 39%);
-  transform-origin: 50% 90%;
-  margin-left: -5px;
-  animation: flame-dance 1.15s ease-in-out infinite alternate;
-  transition: opacity .25s ease, transform .3s ease;
-}
-
-.flame::after {
-  content: "";
-  position: absolute;
-  width: 5px;
-  height: 13px;
-  left: 4px;
-  bottom: 3px;
-  border-radius: 50%;
-  background: #fffef0;
-  filter: blur(.5px);
-}
-
-.candle-button:nth-child(3n) .wax { background: linear-gradient(90deg, #f1a856, #fff0bb 45%, #ffc574); }
-.candle-button:nth-child(4n) .wax { background: linear-gradient(90deg, #e77e9d, #ffd9df 45%, #f6a6ba); }
-.candle-button.is-out .flame { opacity: 0; transform: translateY(-17px) scale(.15); animation: none; }
-.candle-button.is-out .wax { filter: saturate(.55) brightness(.8); }
 
 .envelope-scene {
   width: 100%;
@@ -329,6 +216,12 @@ body.is-candle-mode .scene::before { opacity: 0; }
   text-align: center;
 }
 
+.cake {
+  font-size: clamp(82px, 20vw, 112px);
+  filter: drop-shadow(0 0 18px rgba(255, 143, 191, .8)) drop-shadow(0 10px 44px rgba(255, 74, 153, .65));
+  animation: cake-float 3.8s ease-in-out infinite;
+}
+
 .final h1 {
   margin: 0;
   color: #ffeaf2;
@@ -362,9 +255,9 @@ body.is-candle-mode .scene::before { opacity: 0; }
   100% { opacity: 1; filter: blur(0); text-shadow: none; }
 }
 
-@keyframes flame-dance {
-  from { transform: rotate(-7deg) scale(.94, 1); }
-  to { transform: rotate(7deg) scale(1.04, 1.08); }
+@keyframes cake-float {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-6px) rotate(2deg); }
 }
 
 @media (max-height: 700px) {
