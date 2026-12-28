@@ -43,32 +43,51 @@ body.is-candle-mode .stars { opacity: 0; }
 
 .scene {
   position: relative;
-  display: grid;
-  place-items: center;
+  display: block;
   width: 100%;
   min-height: 100vh;
   min-height: 100dvh;
-  padding: max(72px, env(safe-area-inset-top)) 24px max(40px, env(safe-area-inset-bottom));
+  padding: 0;
 }
 
 .scene::before {
   content: "";
   position: absolute;
   z-index: -1;
+  top: 50%;
+  left: 50%;
   width: min(92vw, 680px);
   aspect-ratio: 1;
   border-radius: 50%;
   background: radial-gradient(circle, rgba(238, 73, 139, .16), rgba(185, 44, 113, .06) 40%, transparent 70%);
   filter: blur(20px);
+  transform: translate(-50%, -50%);
   pointer-events: none;
 }
 body.is-candle-mode .scene::before { opacity: 0; }
 
-.scene > section { display: none; }
-.scene > section.is-active { display: flex; }
+.scene > section {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(calc(100% - 40px), 480px);
+  display: flex;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate(-50%, -46%) scale(.98);
+  transition: opacity 650ms ease, transform 650ms cubic-bezier(.2,.8,.2,1), visibility 0s linear 650ms;
+}
+
+.scene > section.is-active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translate(-50%, -50%) scale(1);
+  transition-delay: 0s;
+}
 
 .swipe-stage {
-  width: min(100%, 480px);
   min-height: min(57vh, 500px);
   min-height: min(57dvh, 500px);
   display: flex;
@@ -81,7 +100,6 @@ body.is-candle-mode .scene::before { opacity: 0; }
   user-select: none;
   -webkit-user-select: none;
   -webkit-tap-highlight-color: transparent;
-  transition: opacity 420ms ease, transform 420ms cubic-bezier(.2,.8,.2,1);
 }
 
 .swipe-stage.is-dragging { cursor: grabbing; }
@@ -123,8 +141,6 @@ body.is-candle-mode .scene::before { opacity: 0; }
 
 .candle-scene {
   --candle-light: 1;
-  position: relative;
-  width: min(100%, 440px);
   min-height: min(68dvh, 620px);
   flex-direction: column;
   align-items: center;
@@ -205,11 +221,12 @@ body.is-candle-mode .scene::before { opacity: 0; }
   z-index: 1;
   left: 50%;
   top: 5px;
-  width: 10px;
-  height: 19px;
+  width: 13px;
+  height: 24px;
   border-radius: 70% 30% 55% 45% / 65% 45% 55% 35%;
-  background: radial-gradient(ellipse at 50% 72%, #fffbe4 0 20%, #ffe58c 38%, #ffae42 72%, #ff7043 100%);
-  box-shadow: 0 0 9px 3px rgba(255, 185, 83, .8), 0 0 24px 8px rgba(255, 142, 57, .52), 0 0 46px 14px rgba(255, 107, 48, .22);
+  background: radial-gradient(ellipse at 50% 74%, #fffef0 0 15%, #fff3a1 29%, #ffc247 55%, #ff792d 82%, #ff512f 100%);
+  box-shadow: 0 0 10px 4px rgba(255, 206, 85, .95), 0 0 25px 10px rgba(255, 147, 42, .72), 0 0 52px 18px rgba(255, 93, 35, .42);
+  clip-path: polygon(50% 0, 73% 31%, 94% 54%, 96% 72%, 84% 89%, 66% 99%, 45% 100%, 24% 94%, 9% 78%, 7% 60%, 21% 39%);
   transform-origin: 50% 90%;
   margin-left: -5px;
   animation: flame-dance 1.15s ease-in-out infinite alternate;
@@ -219,46 +236,47 @@ body.is-candle-mode .scene::before { opacity: 0; }
 .flame::after {
   content: "";
   position: absolute;
-  width: 4px;
-  height: 10px;
-  left: 3px;
-  bottom: 2px;
+  width: 5px;
+  height: 13px;
+  left: 4px;
+  bottom: 3px;
   border-radius: 50%;
   background: #fffef0;
   filter: blur(.5px);
 }
 
-.candle-button:nth-child(3n) .wax { background: linear-gradient(90deg, #c99cdb, #f4d9f5 45%, #d9b2e9); }
-.candle-button:nth-child(4n) .wax { background: linear-gradient(90deg, #db9d9d, #ffe1d1 45%, #efb3b0); }
+.candle-button:nth-child(3n) .wax { background: linear-gradient(90deg, #f1a856, #fff0bb 45%, #ffc574); }
+.candle-button:nth-child(4n) .wax { background: linear-gradient(90deg, #e77e9d, #ffd9df 45%, #f6a6ba); }
 .candle-button.is-out .flame { opacity: 0; transform: translateY(-17px) scale(.15); animation: none; }
 .candle-button.is-out .wax { filter: saturate(.55) brightness(.8); }
 
 .cake-base {
   position: absolute;
-  left: 0;
-  right: 0;
+  left: 50%;
   bottom: 0;
-  height: 92px;
-  border-radius: 22px 22px 31px 31px;
+  width: min(100%, 310px);
+  height: 120px;
+  border-radius: 50% / 44%;
   background:
-    radial-gradient(circle at 12% 48%, #ffe9ef 0 2px, transparent 3px),
-    radial-gradient(circle at 29% 72%, #ffe9ef 0 2px, transparent 3px),
-    radial-gradient(circle at 49% 48%, #ffe9ef 0 2px, transparent 3px),
-    radial-gradient(circle at 70% 70%, #ffe9ef 0 2px, transparent 3px),
-    radial-gradient(circle at 88% 47%, #ffe9ef 0 2px, transparent 3px),
-    linear-gradient(180deg, #f4b8cc 0 20%, #d77a9f 21% 100%);
-  box-shadow: inset 0 -10px rgba(131, 45, 85, .15), 0 12px 30px rgba(244, 96, 155, .18);
+    radial-gradient(circle at 14% 60%, #fff0f4 0 2px, transparent 3px),
+    radial-gradient(circle at 31% 75%, #ffe5ed 0 2px, transparent 3px),
+    radial-gradient(circle at 50% 60%, #fff0f4 0 2px, transparent 3px),
+    radial-gradient(circle at 69% 75%, #ffe5ed 0 2px, transparent 3px),
+    radial-gradient(circle at 86% 60%, #fff0f4 0 2px, transparent 3px),
+    linear-gradient(180deg, #ff8db8 0 22%, #ef4788 23% 100%);
+  transform: translateX(-50%);
+  box-shadow: inset 0 -12px rgba(144, 24, 76, .18), 0 12px 38px rgba(255, 58, 137, .38);
 }
 
 .cake-base::before {
   content: "";
   position: absolute;
-  left: -3px;
-  right: -3px;
-  top: 5px;
-  height: 22px;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 42px;
   border-radius: 50% 50% 12px 12px / 65% 65% 35% 35%;
-  background: linear-gradient(180deg, #fff0f4, #f7c6d6);
+  background: linear-gradient(180deg, #fff6f8, #ffc6d9);
   box-shadow: 0 3px 8px rgba(122, 46, 76, .15);
 }
 
@@ -278,16 +296,13 @@ body.is-candle-mode .scene::before { opacity: 0; }
   padding: 0;
   border: 0;
   border-radius: 8px;
-  background: linear-gradient(145deg, #f3c5d4, #df9eb6);
-  box-shadow: 0 16px 50px rgba(0, 0, 0, .8), inset 0 1px rgba(255,255,255,.55);
-  opacity: 0;
-  transform: translateY(30px) scale(.86);
-  transition: opacity 700ms ease, transform 700ms cubic-bezier(.2,.8,.2,1), box-shadow 500ms ease;
+  background: linear-gradient(145deg, #ffb4d1, #f44f91);
+  box-shadow: 0 18px 54px rgba(0, 0, 0, .8), 0 0 30px rgba(249, 95, 155, .2), inset 0 1px rgba(255,255,255,.75);
+  transition: box-shadow 500ms ease;
   touch-action: none;
   cursor: grab;
 }
 
-.envelope.is-ready { opacity: 1; transform: translateY(0) scale(1); }
 .envelope.is-open { box-shadow: 0 6px 24px rgba(0, 0, 0, .75); }
 .envelope:active { cursor: grabbing; }
 
@@ -299,7 +314,7 @@ body.is-candle-mode .scene::before { opacity: 0; }
   width: 80%;
   height: 82%;
   border-radius: 4px;
-  background: linear-gradient(#fff8fa, #f7e8eb);
+  background: linear-gradient(#fffaff, #ffe6f0);
   transition: transform 650ms cubic-bezier(.2,.8,.2,1);
 }
 
@@ -309,7 +324,7 @@ body.is-candle-mode .scene::before { opacity: 0; }
   position: absolute;
   z-index: 2;
   inset: 0;
-  background: #e7aec0;
+  background: #ff8eb8;
   clip-path: polygon(0 0, 100% 0, 50% 64%);
   transform-origin: top center;
   transition: transform 600ms ease, opacity 400ms ease;
@@ -322,7 +337,7 @@ body.is-candle-mode .scene::before { opacity: 0; }
   z-index: 3;
   left: 50%;
   top: 54%;
-  color: #bd5277;
+  color: #d53575;
   font-size: 27px;
   transform: translate(-50%, -50%);
   text-shadow: 0 2px 5px rgba(114, 42, 72, .2);
@@ -332,13 +347,9 @@ body.is-candle-mode .scene::before { opacity: 0; }
 .envelope.is-open .envelope-heart { opacity: 0; }
 
 .final {
-  position: absolute;
-  inset: max(32px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom));
+  max-height: calc(100dvh - max(56px, env(safe-area-inset-top)) - max(40px, env(safe-area-inset-bottom)));
   z-index: 1;
-  width: min(100% - 40px, 560px);
-  margin: auto;
   padding: 18px 10px;
-  display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
@@ -346,16 +357,6 @@ body.is-candle-mode .scene::before { opacity: 0; }
   overflow-y: auto;
   overscroll-behavior: contain;
   text-align: center;
-  opacity: 0;
-  transform: translateY(20px) scale(.98);
-  pointer-events: none;
-  transition: opacity 700ms ease, transform 700ms cubic-bezier(.2,.8,.2,1);
-}
-
-.final.is-active {
-  opacity: 1;
-  transform: translateY(0) scale(1);
-  pointer-events: auto;
 }
 
 .cake {
