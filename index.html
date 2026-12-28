@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>С днём рождения!</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <canvas id="stars"></canvas>
+  <canvas id="confetti"></canvas>
+
+  <main class="stage">
+    <div class="cake" id="cake">
+      <div class="candle">
+        <div class="flame" id="flame"></div>
+      </div>
+      <div class="tier tier-1"></div>
+      <div class="tier tier-2"></div>
+      <div class="tier tier-3"></div>
+    </div>
+
+    <h1 class="title" id="title">С днём рождения!</h1>
+    <p class="subtitle" id="subtitle">Нажми на торт 🎂</p>
+  </main>
+
+  <script>
+    // ====== МЕНЯЙ ЗДЕСЬ ======
+    const CONFIG = {
+      name: "Имя",
+      message: "Будь счастлив(а) и здоров(а)!",
+    };
+    // ========================
+
+    // ---------- Звёзды ----------
+    const starsCanvas = document.getElementById("stars");
+    const sctx = starsCanvas.getContext("2d");
+    let stars = [];
+
+    function resizeStars() {
+      starsCanvas.width = window.innerWidth;
+      starsCanvas.height = window.innerHeight;
+      stars = [];
+      const count = Math.floor((window.innerWidth * window.innerHeight) / 6000);
+      for (let i = 0; i < count; i++) {
+        stars.push({
+          x: Math.random() * starsCanvas.width,
+          y: Math.random() * starsCanvas.height,
+          r: Math.random() * 1.5 + 0.3,
+          a: Math.random(),
+          speed: Math.random() * 0.02 + 0.005,
+        });
+      }
+    }
+
+    function drawStars() {
+      sctx.clearRect(0, 0, starsCanvas.width, starsCanvas.height);
+      for (const s of stars) {
+        s.a += s.speed;
+        const alpha = 0.3 + Math.abs(Math.sin(s.a)) * 0.7;
+        sctx.beginPath();
+        sctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        sctx.fillStyle = `rgba(255,255,255,${alpha})`;
+        sctx.fill();
+      }
+      requestAnimationFrame(drawStars);
+    }
+
+    window.addEventListener("resize", resizeStars);
+    resizeStars();
+    drawStars();
+
+    // ---------- Конфетти ----------
+    const confettiCanvas = document.getElementById("confetti");
+    const cctx = confettiCanvas.getContext("2d");
+    let particles = [];
+
+    function resizeConfetti() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeConfetti);
+    resizeConfetti();
+
+    const COLORS = ["#ff5e7e", "#ffcc33", "#5ee7ff", "#a78bfa", "#34d399", "#fb923c"];
+
+    function spawnConfetti(count = 150) {
+      const cx = window.innerWidth / 2;
+      const cy = window.innerHeight / 2;
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = Math.random() * 12 + 4;
+        particles.push({
+          x: cx,
+          y: cy,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 4,
+          size: Math.random() * 8 + 4,
+          color: COLORS[Math.floor(Math.random() * COLORS.length)],
+          rotation: Math.random() * Math.PI * 2,
+          vr: (Math.random() - 0.5) * 0.3,
+          life: 1,
+          gravity: 0.15,
+          shape: Math.random() > 0.5 ? "rect" : "circle",
+        });
+      }
+    }
+
+    function drawConfetti() {
+      cctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.vx *= 0.99;
+        p.vy += p.gravity;
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rotation += p.vr;
+        p.life -= 0.008;
+
+        if (p.life <= 0 || p.y > confettiCanvas.height + 50) {
+          particles.splice(i, 1);
+          continue;
+        }
+
+        cctx.save();
+        cctx.translate(p.x, p.y);
+        cctx.rotate(p.rotation);
+        cctx.globalAlpha = Math.max(0, p.life);
+        cctx.fillStyle = p.color;
+
+        if (p.shape === "rect") {
+          cctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
+        } else {
+          cctx.beginPath();
+          cctx.arc(0, 0, p.size / 2, 0, Math.PI * 2);
+          cctx.fill();
+        }
+        cctx.restore();
+      }
+      requestAnimationFrame(drawConfetti);
+    }
+    drawConfetti();
+
+    // ---------- Клик по торту ----------
+    const cake = document.getElementById("cake");
+    const flame = document.getElementById("flame");
+    const title = document.getElementById("title");
+    const subtitle = document.getElementById("subtitle");
+
+    let blown = false;
+
+    cake.addEventListener("click", () => {
+      if (blown) return;
+      blown = true;
+
+      flame.classList.add("out");
+
+      spawnConfetti(200);
+      setTimeout(() => spawnConfetti(150), 200);
+      setTimeout(() => spawnConfetti(100), 450);
+
+      setTimeout(() => {
+        title.textContent = `С днём рождения, ${CONFIG.name}!`;
+        title.classList.add("pop");
+        subtitle.textContent = CONFIG.message;
+        subtitle.classList.add("fade-in");
+        document.body.classList.add("celebrate");
+      }, 400);
+    });
+  </script>
+</body>
+</html>
