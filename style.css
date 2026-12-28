@@ -28,7 +28,7 @@ body {
   background: #000;
 }
 
-.confetti {
+.stars, .confetti {
   position: fixed;
   inset: 0;
   width: 100%;
@@ -36,6 +36,7 @@ body {
   pointer-events: none;
 }
 
+.stars { z-index: -1; }
 .confetti { z-index: 2; }
 
 .scene {
@@ -106,6 +107,14 @@ body {
   transition-duration: 160ms;
 }
 
+.hint {
+  margin: 0;
+  color: rgba(255, 226, 238, .48);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: .12em;
+}
+
 .final {
   position: absolute;
   inset: max(32px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom));
@@ -134,8 +143,8 @@ body {
 }
 
 .cake {
-  font-size: clamp(68px, 17vw, 92px);
-  filter: drop-shadow(0 10px 26px rgba(255, 105, 167, .32));
+  font-size: clamp(82px, 20vw, 112px);
+  filter: drop-shadow(0 0 14px rgba(255, 143, 191, .62)) drop-shadow(0 10px 38px rgba(255, 74, 153, .46));
   animation: cake-float 3.8s ease-in-out infinite;
 }
 
@@ -181,7 +190,7 @@ body {
   .scene { padding-top: 60px; padding-bottom: 24px; }
   .swipe-stage { min-height: 54dvh; gap: 18px; }
   .final { justify-content: flex-start; gap: 10px; }
-  .cake { font-size: 64px; }
+  .cake { font-size: 76px; }
   .wish { font-size: 15px; line-height: 1.48; }
 }
 
