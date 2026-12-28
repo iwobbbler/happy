@@ -2,14 +2,13 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>С днём рождения!</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
   <canvas id="stars"></canvas>
-  <canvas id="confetti"></canvas>
 
   <!-- Прогресс: 3 точки -->
   <div class="progress" id="progress">
@@ -26,7 +25,7 @@
     </div>
 
     <div class="card" data-index="1">
-      <div class="card-text">Днем</div>
+      <div class="card-text">Днём</div>
       <div class="hint">смахни →</div>
     </div>
 
@@ -38,14 +37,14 @@
 
   <!-- Финальный экран -->
   <main class="final" id="final">
-    <div class="final-emoji">🎂🎉</div>
+    <pre class="rose" aria-label="Крутящаяся ASCII-роза" aria-hidden="true"></pre>
+    <div class="final-emoji">🎂</div>
     <h1 class="final-title">Маша, с днём рождения!</h1>
     <p class="final-text">
       Желаю счастья, здоровья, тепла и чтобы все мечты сбывались 🎁🥳<br><br>
       Ты очень классная, яркая и талантливая — пусть всё задуманное получается легко и в радость 👏🎊<br><br>
       Надеюсь, у тебя впереди только крутые события и море поводов для улыбки ))
     </p>
-    <button class="replay-btn" id="replayBtn">Ещё раз 🎈</button>
   </main>
 
   <script>
@@ -55,14 +54,18 @@
     let stars = [];
 
     function resizeStars() {
-      starsCanvas.width = window.innerWidth;
-      starsCanvas.height = window.innerHeight;
+      const ratio = Math.min(window.devicePixelRatio || 1, 2);
+      starsCanvas.width = Math.round(window.innerWidth * ratio);
+      starsCanvas.height = Math.round(window.innerHeight * ratio);
+      starsCanvas.style.width = `${window.innerWidth}px`;
+      starsCanvas.style.height = `${window.innerHeight}px`;
+      sctx.setTransform(ratio, 0, 0, ratio, 0, 0);
       stars = [];
-      const count = Math.floor((window.innerWidth * window.innerHeight) / 6000);
+      const count = Math.min(150, Math.floor((window.innerWidth * window.innerHeight) / 9000));
       for (let i = 0; i < count; i++) {
         stars.push({
-          x: Math.random() * starsCanvas.width,
-          y: Math.random() * starsCanvas.height,
+          x: Math.random() * window.innerWidth,
+          y: Math.random() * window.innerHeight,
           r: Math.random() * 1.5 + 0.3,
           a: Math.random(),
           speed: Math.random() * 0.02 + 0.005,
@@ -70,8 +73,10 @@
       }
     }
 
+    let starsFrame;
     function drawStars() {
-      sctx.clearRect(0, 0, starsCanvas.width, starsCanvas.height);
+      if (document.hidden) return;
+      sctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
       for (const s of stars) {
         s.a += s.speed;
         const alpha = 0.3 + Math.abs(Math.sin(s.a)) * 0.7;
@@ -80,90 +85,22 @@
         sctx.fillStyle = `rgba(255,255,255,${alpha})`;
         sctx.fill();
       }
-      requestAnimationFrame(drawStars);
+      starsFrame = requestAnimationFrame(drawStars);
     }
 
     window.addEventListener("resize", resizeStars);
     resizeStars();
     drawStars();
-
-    // ---------- Конфетти ----------
-    const confettiCanvas = document.getElementById("confetti");
-    const cctx = confettiCanvas.getContext("2d");
-    let particles = [];
-
-    function resizeConfetti() {
-      confettiCanvas.width = window.innerWidth;
-      confettiCanvas.height = window.innerHeight;
-    }
-    window.addEventListener("resize", resizeConfetti);
-    resizeConfetti();
-
-    const COLORS = ["#ff5e7e", "#ffcc33", "#5ee7ff", "#a78bfa", "#34d399", "#fb923c"];
-
-    function spawnConfetti(count = 120, originX, originY) {
-      const cx = originX ?? window.innerWidth / 2;
-      const cy = originY ?? window.innerHeight / 2;
-      for (let i = 0; i < count; i++) {
-        const angle = Math.random() * Math.PI * 2;
-        const speed = Math.random() * 11 + 3;
-        particles.push({
-          x: cx,
-          y: cy,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed - 4,
-          size: Math.random() * 8 + 4,
-          color: COLORS[Math.floor(Math.random() * COLORS.length)],
-          rotation: Math.random() * Math.PI * 2,
-          vr: (Math.random() - 0.5) * 0.3,
-          life: 1,
-          gravity: 0.15,
-          shape: Math.random() > 0.5 ? "rect" : "circle",
-        });
-      }
-    }
-
-    function drawConfetti() {
-      cctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
-      for (let i = particles.length - 1; i >= 0; i--) {
-        const p = particles[i];
-        p.vx *= 0.99;
-        p.vy += p.gravity;
-        p.x += p.vx;
-        p.y += p.vy;
-        p.rotation += p.vr;
-        p.life -= 0.008;
-
-        if (p.life <= 0 || p.y > confettiCanvas.height + 50) {
-          particles.splice(i, 1);
-          continue;
-        }
-
-        cctx.save();
-        cctx.translate(p.x, p.y);
-        cctx.rotate(p.rotation);
-        cctx.globalAlpha = Math.max(0, p.life);
-        cctx.fillStyle = p.color;
-
-        if (p.shape === "rect") {
-          cctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
-        } else {
-          cctx.beginPath();
-          cctx.arc(0, 0, p.size / 2, 0, Math.PI * 2);
-          cctx.fill();
-        }
-        cctx.restore();
-      }
-      requestAnimationFrame(drawConfetti);
-    }
-    drawConfetti();
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) cancelAnimationFrame(starsFrame);
+      else drawStars();
+    });
 
     // ---------- Логика карточек (свайп/смахнуть) ----------
     const cards = Array.from(document.querySelectorAll(".card"));
     const dots = Array.from(document.querySelectorAll(".dot"));
     const cardsSection = document.getElementById("cards");
     const finalScreen = document.getElementById("final");
-    const replayBtn = document.getElementById("replayBtn");
 
     let current = 0;
     let isAnimating = false;
@@ -186,9 +123,6 @@
       const dir = direction || (Math.random() > 0.5 ? "left" : "right");
       card.classList.add("fly-" + dir);
 
-      // Немного конфетти при смахивании
-      spawnConfetti(25, window.innerWidth / 2, window.innerHeight / 2);
-
       setTimeout(() => {
         card.classList.remove("active", "fly-" + dir);
         if (index < cards.length - 1) {
@@ -200,19 +134,10 @@
           cardsSection.classList.add("hidden");
           document.getElementById("progress").classList.add("hidden");
           finalScreen.classList.add("visible");
-          burstFinal();
+          document.body.classList.add("celebrate");
           isAnimating = false;
         }
       }, 500);
-    }
-
-    function burstFinal() {
-      spawnConfetti(180);
-      setTimeout(() => spawnConfetti(120), 200);
-      setTimeout(() => spawnConfetti(120), 450);
-      setTimeout(() => spawnConfetti(80), 800);
-      setTimeout(() => spawnConfetti(80), 1200);
-      document.body.classList.add("celebrate");
     }
 
     // ---------- Обработка drag/swipe ----------
@@ -280,33 +205,14 @@
     window.addEventListener("pointerup", onPointerUp);
     window.addEventListener("pointercancel", onPointerUp);
 
-    // На случай тач-устройств без pointer events (старые)
-    cardsContainer.addEventListener("touchstart", (e) => {
-      if (isAnimating) return;
-      onPointerDown(e);
-    }, { passive: true });
-    window.addEventListener("touchmove", onPointerMove, { passive: true });
-    window.addEventListener("touchend", onPointerUp);
-
-    // Клик по карточке — тоже смахнуть (для простоты)
-    cards.forEach((card, i) => {
-      card.addEventListener("click", () => {
-        if (isAnimating || i !== current) return;
-        isAnimating = true;
-        removeCard(i, "left");
-      });
-    });
-
-    // ---------- Replay ----------
-    replayBtn.addEventListener("click", () => {
-      finalScreen.classList.remove("visible");
-      cardsSection.classList.remove("hidden");
-      document.getElementById("progress").classList.remove("hidden");
-      document.body.classList.remove("celebrate");
-      current = 0;
-      particles = [];
-      showCard(0);
-    });
+    // Небольшая ASCII-роза вращается только на финальном экране.
+    const rose = document.querySelector(".rose");
+    const roseFrames = ["  .-;:;-.\n /  |  \\\n|   |   |\n \\  |  /\n  `-'-'", "   .-.\n  (   )\n (  |  )\n  `-+-'\n    |", "  .-'-`.\n /  |  \\\n|   |   |\n \\  |  /\n  `-;:-'"];
+    let roseFrame = 0;
+    rose.textContent = roseFrames[0];
+    setInterval(() => {
+      rose.textContent = roseFrames[roseFrame++ % roseFrames.length];
+    }, 700);
   </script>
 </body>
 </html>
