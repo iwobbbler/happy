@@ -8,22 +8,15 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <canvas class="stars" aria-hidden="true"></canvas>
   <canvas class="confetti" aria-hidden="true"></canvas>
-
-  <div class="progress" aria-label="Поздравление">
-    <span class="dot is-active"></span><span class="dot"></span><span class="dot"></span>
-  </div>
 
   <main class="scene">
     <section class="swipe-stage" aria-label="Свайпни три раза, чтобы открыть поздравление">
       <div class="word-wrap" aria-live="polite"><p class="word">С</p></div>
-      <p class="hint">потяни и отпусти <span aria-hidden="true">↗</span></p>
     </section>
 
     <section class="final" aria-hidden="true">
       <div class="cake" aria-hidden="true">🎂</div>
-      <p class="eyebrow">сегодня твой день</p>
       <h1>Маша,<br>с днём рождения!</h1>
       <p class="wish">Желаю счастья, здоровья, тепла и чтобы все мечты сбывались. Ты очень классная, яркая и талантливая — пусть всё задуманное получается легко и в радость. И пусть впереди будет море крутых событий и поводов для улыбки 💛</p>
     </section>
@@ -32,7 +25,6 @@
   <script>
     const stage = document.querySelector('.swipe-stage');
     const word = document.querySelector('.word');
-    const dots = [...document.querySelectorAll('.dot')];
     const finalScreen = document.querySelector('.final');
     const words = ['С', 'днём', 'рождения!'];
     let step = 0;
@@ -72,17 +64,17 @@
       word.classList.add('is-changing');
       window.setTimeout(() => {
         step += 1;
-        dots.forEach((dot, index) => dot.classList.toggle('is-active', index <= step));
         if (step < words.length) {
           word.textContent = words[step];
           word.classList.remove('is-changing');
           locked = false;
         } else {
-          document.querySelector('.progress').classList.add('is-hidden');
           stage.classList.add('is-hidden');
           finalScreen.classList.add('is-visible');
           finalScreen.setAttribute('aria-hidden', 'false');
           document.body.classList.add('is-celebrating');
+          revealLetters(finalScreen.querySelector('h1'));
+          revealLetters(finalScreen.querySelector('.wish'));
           burstConfetti();
         }
       }, 160);
@@ -91,47 +83,27 @@
     stage.addEventListener('pointerup', release);
     stage.addEventListener('pointercancel', release);
 
-    const starCanvas = document.querySelector('.stars');
-    const starContext = starCanvas.getContext('2d');
-    let stars = [];
-    let starFrame = 0;
-
-    function resizeStars() {
-      const ratio = Math.min(window.devicePixelRatio || 1, 2);
-      starCanvas.width = Math.round(innerWidth * ratio);
-      starCanvas.height = Math.round(innerHeight * ratio);
-      starCanvas.style.width = `${innerWidth}px`;
-      starCanvas.style.height = `${innerHeight}px`;
-      starContext.setTransform(ratio, 0, 0, ratio, 0, 0);
-      stars = Array.from({ length: Math.min(100, Math.round(innerWidth * innerHeight / 13000)) }, () => ({
-        x: Math.random() * innerWidth,
-        y: Math.random() * innerHeight,
-        radius: Math.random() * 1.1 + 0.3,
-        phase: Math.random() * Math.PI * 2
-      }));
-    }
-
-    function drawStars() {
-      if (document.hidden) return;
-      starContext.clearRect(0, 0, innerWidth, innerHeight);
-      stars.forEach((star) => {
-        star.phase += 0.012;
-        starContext.globalAlpha = 0.22 + (Math.sin(star.phase) + 1) * 0.27;
-        starContext.fillStyle = '#fff';
-        starContext.beginPath();
-        starContext.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
-        starContext.fill();
+    function revealLetters(element) {
+      let index = 0;
+      const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+      const nodes = [];
+      while (walker.nextNode()) nodes.push(walker.currentNode);
+      nodes.forEach((node) => {
+        const fragment = document.createDocumentFragment();
+        Array.from(node.textContent).forEach((character) => {
+          if (/\s/.test(character)) {
+            fragment.append(document.createTextNode(character));
+            return;
+          }
+          const letter = document.createElement('span');
+          letter.className = 'letter';
+          letter.style.setProperty('--letter-index', index++);
+          letter.textContent = character;
+          fragment.append(letter);
+        });
+        node.replaceWith(fragment);
       });
-      starFrame = requestAnimationFrame(drawStars);
     }
-
-    addEventListener('resize', resizeStars);
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden) cancelAnimationFrame(starFrame);
-      else drawStars();
-    });
-    resizeStars();
-    drawStars();
 
     const confettiCanvas = document.querySelector('.confetti');
     const confettiContext = confettiCanvas.getContext('2d');

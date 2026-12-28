@@ -1,7 +1,7 @@
 :root {
   color-scheme: dark;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  background: #100d1d;
+  background: #000;
   color: #fff;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -25,19 +25,10 @@ body {
   place-items: center;
   position: relative;
   isolation: isolate;
-  background:
-    radial-gradient(ellipse at 50% 43%, rgba(91, 54, 119, 0.4), transparent 48%),
-    radial-gradient(ellipse at 50% 100%, #21172c, #100d1d 68%);
-  transition: background 900ms ease;
+  background: #000;
 }
 
-body.is-celebrating {
-  background:
-    radial-gradient(ellipse at 50% 42%, rgba(140, 57, 95, 0.36), transparent 50%),
-    radial-gradient(ellipse at 50% 100%, #2b1830, #100d1d 72%);
-}
-
-.stars, .confetti {
+.confetti {
   position: fixed;
   inset: 0;
   width: 100%;
@@ -45,38 +36,7 @@ body.is-celebrating {
   pointer-events: none;
 }
 
-.stars { z-index: -1; }
 .confetti { z-index: 2; }
-
-.progress {
-  position: fixed;
-  z-index: 1;
-  top: max(28px, env(safe-area-inset-top));
-  left: 50%;
-  display: flex;
-  gap: 9px;
-  transform: translateX(-50%);
-  transition: opacity 300ms ease, transform 300ms ease;
-}
-
-.progress.is-hidden {
-  opacity: 0;
-  transform: translate(-50%, -8px);
-}
-
-.dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.25);
-  transition: background 300ms ease, box-shadow 300ms ease, transform 300ms ease;
-}
-
-.dot.is-active {
-  transform: scale(1.25);
-  background: #ffd88a;
-  box-shadow: 0 0 12px rgba(255, 216, 138, 0.7);
-}
 
 .scene {
   position: relative;
@@ -86,6 +46,18 @@ body.is-celebrating {
   min-height: 100vh;
   min-height: 100dvh;
   padding: max(72px, env(safe-area-inset-top)) 24px max(40px, env(safe-area-inset-bottom));
+}
+
+.scene::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: min(92vw, 680px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(238, 73, 139, .16), rgba(185, 44, 113, .06) 40%, transparent 70%);
+  filter: blur(20px);
+  pointer-events: none;
 }
 
 .swipe-stage {
@@ -117,13 +89,13 @@ body.is-celebrating {
 
 .word {
   margin: 0;
-  color: #fff9f1;
+  color: #fff2f7;
   font-size: clamp(68px, 17vw, 120px);
   font-weight: 750;
   line-height: 1.08;
   letter-spacing: -0.065em;
   text-align: center;
-  text-shadow: 0 5px 42px rgba(255, 194, 161, .2);
+  text-shadow: 0 5px 42px rgba(255, 128, 181, .28), 0 0 90px rgba(232, 68, 137, .12);
   will-change: transform, opacity;
   transition: transform 420ms cubic-bezier(.2,.82,.22,1), opacity 300ms ease;
 }
@@ -132,19 +104,6 @@ body.is-celebrating {
   opacity: 0;
   transform: scale(.92) translateY(8px) !important;
   transition-duration: 160ms;
-}
-
-.hint {
-  margin: 0;
-  color: rgba(255,255,255,.48);
-  font-size: 14px;
-  letter-spacing: .04em;
-}
-
-.hint span {
-  display: inline-block;
-  margin-left: 5px;
-  color: #ffd88a;
 }
 
 .final {
@@ -175,37 +134,42 @@ body.is-celebrating {
 }
 
 .cake {
-  font-size: clamp(42px, 10vw, 62px);
-  filter: drop-shadow(0 8px 22px rgba(255, 174, 134, .22));
-  animation: cake-float 3.4s ease-in-out infinite;
-}
-
-.eyebrow {
-  margin: 0;
-  color: #ffd88a;
-  font-size: 12px;
-  font-weight: 650;
-  letter-spacing: .2em;
-  text-transform: uppercase;
+  font-size: clamp(68px, 17vw, 92px);
+  filter: drop-shadow(0 10px 26px rgba(255, 105, 167, .32));
+  animation: cake-float 3.8s ease-in-out infinite;
 }
 
 .final h1 {
   margin: 0;
-  color: #fff9f1;
+  color: #ffeaf2;
   font-size: clamp(38px, 9.2vw, 62px);
   font-weight: 760;
   line-height: 1.08;
   letter-spacing: -.055em;
-  text-shadow: 0 5px 36px rgba(255, 191, 150, .17);
+  text-shadow: 0 5px 34px rgba(255, 122, 173, .26), 0 0 75px rgba(222, 55, 129, .12);
 }
 
 .wish {
   max-width: 490px;
   margin: 0;
-  color: rgba(255, 248, 242, .82);
+  color: rgba(255, 230, 240, .82);
   font-size: clamp(16px, 4.1vw, 19px);
   line-height: 1.65;
   text-wrap: pretty;
+}
+
+.letter {
+  display: inline;
+  opacity: 0;
+  filter: blur(7px);
+  animation: letter-appear 520ms cubic-bezier(.2,.75,.25,1) forwards;
+  animation-delay: calc(var(--letter-index) * 13ms);
+}
+
+@keyframes letter-appear {
+  0% { opacity: 0; filter: blur(7px); text-shadow: 0 0 18px rgba(255, 112, 170, .85); }
+  65% { text-shadow: 0 0 13px rgba(255, 112, 170, .3); }
+  100% { opacity: 1; filter: blur(0); text-shadow: none; }
 }
 
 @keyframes cake-float {
@@ -217,7 +181,7 @@ body.is-celebrating {
   .scene { padding-top: 60px; padding-bottom: 24px; }
   .swipe-stage { min-height: 54dvh; gap: 18px; }
   .final { justify-content: flex-start; gap: 10px; }
-  .cake { font-size: 42px; }
+  .cake { font-size: 64px; }
   .wish { font-size: 15px; line-height: 1.48; }
 }
 
